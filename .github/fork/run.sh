@@ -18,7 +18,9 @@ mkdir -p "$out"
 base_and_commits() {
   git fetch -q --no-tags https://github.com/AC40/acorn-app.git main:refs/remotes/upstream/main
   base="$(git merge-base HEAD refs/remotes/upstream/main)"
-  mapfile -t commits < <(git log --reverse --format='%H %s' "$base..HEAD" | awk '!($2 == "FORK" && $3 == "ONLY:") { print $1 }')
+  # macOS runs this with /bin/bash 3.2: no mapfile.
+  commits=()
+  while read -r c; do commits+=("$c"); done < <(git log --reverse --format='%H %s' "$base..HEAD" | awk '!($2 == "FORK" && $3 == "ONLY:") { print $1 }')
 }
 
 make_tree() {
@@ -42,9 +44,9 @@ make_tree() {
 
 suites() {
   local names files
-  names="$(git -C "$tree" diff --name-only "$base" HEAD -- 'apple/AcornKit/Sources/AcornUI/*.swift' | xargs -r -n1 basename | sed 's/\.swift$//' | paste -sd'|' -)"
+  names="$(git -C "$tree" diff --name-only "$base" HEAD -- 'apple/AcornKit/Sources/AcornUI/*.swift' | sed -e 's#.*/##' -e 's/\.swift$//' | paste -sd'|' -)"
   [ -n "$names" ] || { echo AcceptedPictures; return; }
-  files="$(grep -lE "\\b($names)\\b" "$tree"/apple/AcornKit/Tests/AcornUISnapshotTests/*.swift || true)"
+  files="$(grep -lwE "($names)" "$tree"/apple/AcornKit/Tests/AcornUISnapshotTests/*.swift || true)"
   [ -n "$files" ] || { echo AcceptedPictures; return; }
   # shellcheck disable=SC2086
   awk '/@Suite\(.*\.pictures/ { want = 1; next } want && /struct / { sub(/.*struct /, ""); sub(/[ {:].*/, ""); print; want = 0 }' $files | sort -u | paste -sd'|' -
