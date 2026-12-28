@@ -24,8 +24,14 @@ base_and_commits() {
 make_tree() {
   base_and_commits
   [ "${#commits[@]}" -gt 0 ] || { echo "::error::No commit of a pull request on this branch"; exit 1; }
+  # Several steps of one job share the tree: build it once, later only go back to its head.
+  if [ -f "$tree.head" ]; then
+    git -C "$tree" checkout -q --detach "$(cat "$tree.head")"
+    return
+  fi
   git worktree add -q --detach "$tree" "$base"
   git -C "$tree" -c user.name=ci -c user.email=ci@localhost cherry-pick "${commits[@]}" >/dev/null
+  git -C "$tree" rev-parse HEAD > "$tree.head"
   {
     echo "Base (upstream main): $base"
     echo "Pull request commits:"
