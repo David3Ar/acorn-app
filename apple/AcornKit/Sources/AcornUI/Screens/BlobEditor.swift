@@ -9,18 +9,22 @@ public struct BlobEditor: View {
     @Binding var avatar: Avatar
     var size: CGFloat
     var maker: APIClient.ShapeMaker?
+    var colorDone: () -> Void
     @State private var kept: Avatar?
     @State private var drawing = false
     @State private var picking = false
     @State private var error: AcornError?
     #if os(iOS)
     @State private var photo: PhotosPickerItem?
+    #else
+    @State private var choosingColor = false
     #endif
 
-    public init(avatar: Binding<Avatar>, size: CGFloat = 132, maker: APIClient.ShapeMaker? = nil) {
+    public init(avatar: Binding<Avatar>, size: CGFloat = 132, maker: APIClient.ShapeMaker? = nil, colorDone: @escaping () -> Void = {}) {
         _avatar = avatar
         self.size = size
         self.maker = maker
+        self.colorDone = colorDone
     }
 
     private let columns = Array(repeating: GridItem(.flexible(minimum: 28, maximum: 52), spacing: 4), count: 8)
@@ -66,13 +70,26 @@ public struct BlobEditor: View {
                 } label: { Label("Surprise Me", systemImage: "shuffle").fixedSize() }
                     .buttonStyle(.acornSecondary(small: true))
                 Spacer(minLength: 4)
-                Text("Own color").font(.acornCaption).foregroundStyle(AcornColor.inkTertiary).fixedSize()
+                if showsColorLabel {
+                    Text("Own color").font(.acornCaption).foregroundStyle(AcornColor.inkTertiary).fixedSize()
+                }
                 ColorPicker("Own color", selection: ownColor, supportsOpacity: false).labelsHidden()
                     #if os(macOS)
                     .controlSize(.small)
                     .frame(width: 34)
                     #endif
                     .help("The seven shades are made from this color")
+                #if os(macOS)
+                if choosingColor {
+                    Button("Done") {
+                        ColorPanelWatch.close()
+                        choosingColor = false
+                        colorDone()
+                    }
+                        .buttonStyle(.acornPrimary(small: true)).fixedSize()
+                        .accessibilityIdentifier("avatar.colorDone")
+                }
+                #endif
             }
         }
         .frame(maxWidth: 440)
@@ -100,6 +117,8 @@ public struct BlobEditor: View {
         }
         #else
         .fileImporter(isPresented: $picking, allowedContentTypes: [.image]) { if case .success(let url) = $0 { take(url) } }
+        .background(ColorPanelWatch(isOpen: $choosingColor))
+        .onDisappear { if choosingColor { ColorPanelWatch.close() } }
         #endif
     }
 
@@ -167,10 +186,21 @@ public struct BlobEditor: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
+    private var showsColorLabel: Bool {
+        #if os(macOS)
+        return !choosingColor
+        #else
+        return true
+        #endif
+    }
+
     private var ownColor: Binding<Color> {
         Binding(get: { Color(hex: avatar.hexColors[0]) }, set: { c in
             guard let picked = TangramColor(hex: c.hexString) else { return }
             avatar.colors = TangramColor.theme(from: picked).map(\.hex)
+            #if os(macOS)
+            choosingColor = true
+            #endif
         })
     }
 }
