@@ -12,6 +12,9 @@ public struct NewBotSheet: View {
     @State private var showsPicker = false
     @State private var importing = false
     @State private var showsTemplates: Bool
+    @FocusState private var focus: Field?
+
+    private enum Field { case name, role, instructions }
 
     public init() { self.init(showsTemplates: false) }
 
@@ -101,12 +104,13 @@ public struct NewBotSheet: View {
                         }
                     }
                     ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .top, spacing: 24) { BlobEditor(avatar: $draft.avatar, size: 110, maker: brain.map { .brain($0) }).frame(width: 300); fields.frame(minWidth: 300) }
-                        VStack(spacing: 20) { BlobEditor(avatar: $draft.avatar, size: 110, maker: brain.map { .brain($0) }); fields }
+                        HStack(alignment: .top, spacing: 24) { avatarEditor.frame(width: 300); fields.frame(minWidth: 300) }
+                        VStack(spacing: 20) { avatarEditor; fields }
                     }
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Instructions").acornSectionLabel()
                         TextEditor(text: $draft.instructions)
+                            .focused($focus, equals: .instructions)
                             .font(.acornBody).scrollContentBackground(.hidden).frame(minHeight: 120).padding(8)
                             .acornField()
                             .overlay(alignment: .topLeading) {
@@ -134,12 +138,18 @@ public struct NewBotSheet: View {
             }
     }
 
+    private var avatarEditor: some View {
+        BlobEditor(avatar: $draft.avatar, size: 110, maker: brain.map { .brain($0) }) { focus = focus ?? .role }
+    }
+
     private var fields: some View {
         VStack(alignment: .leading, spacing: 10) {
             TextField("Name", text: $draft.name, prompt: Text("Name"))
+                .focused($focus, equals: .name)
                 .textFieldStyle(.plain).font(.acornDisplay(22)).padding(10)
                 .acornField()
             TextField("Role", text: $draft.role, prompt: Text("What is it for?"), axis: .vertical)
+                .focused($focus, equals: .role)
                 .textFieldStyle(.plain).lineLimit(2...3).padding(10)
                 .acornField()
             if let brain {
