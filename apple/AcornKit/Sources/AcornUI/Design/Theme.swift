@@ -173,9 +173,9 @@ nonisolated public enum AcornColor {
     static let inkTertiary = Color(acorn: Tone(0x92887C, 0x7A6F64), quiet: Tone(0x8D8D89, 0x737370), glass: Tone(0x828792, 0x7A808C),
         contrast: Tone(0x524C46, 0xC2BCB5))
 
-    public static let accent = Color(acorn: Tone(0xAA5E28, 0xE0965A), quiet: Tone(0x3A3A38, 0xDEDEDB),
-                                     glass: Tone(.systemAccent, .systemAccent), acornContrast: Tone(0x84420F, 0xF3B98A))
-    static let accentSoft = Color(acorn: Tone(Color.rgb(0xAA5E28).opacity(0.12), Color.rgb(0xE0965A).opacity(0.16)),
+    public static let accent = Color(acorn: Tone(0x16807A, 0x4CC4BC), quiet: Tone(0x3A3A38, 0xDEDEDB),
+                                     glass: Tone(.systemAccent, .systemAccent), acornContrast: Tone(0x0E5F5A, 0x8FE0DA))
+    static let accentSoft = Color(acorn: Tone(Color.rgb(0x16807A).opacity(0.12), Color.rgb(0x4CC4BC).opacity(0.16)),
                                          quiet: Tone(black.opacity(0.06), white.opacity(0.09)),
                                          glass: Tone(Color.systemAccent.opacity(0.14), Color.systemAccent.opacity(0.22)),
         contrast: Tone(black.opacity(0.13), white.opacity(0.2)))

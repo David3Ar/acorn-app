@@ -50,7 +50,7 @@ public struct KeychainCredentialStore: CredentialStore {
     public let service: String
     public let account: String
 
-    public init(service: String = "app.acorn.servers", account: String = "accounts") {
+    public init(service: String = "app.acorn.dev.servers", account: String = "accounts") {
         self.service = service
         self.account = account
     }

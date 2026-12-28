@@ -9,13 +9,13 @@ public struct SharedCredentialStore: CredentialStore {
     #endif
 
     #if os(macOS)
-    public init(service: String = "app.acorn.shared", readers: [URL] = []) {
+    public init(service: String = "app.acorn.dev.shared", readers: [URL] = []) {
         self.service = service
         group = nil
         self.readers = readers
     }
     #else
-    public init(service: String = "app.acorn.shared", group: String?) {
+    public init(service: String = "app.acorn.dev.shared", group: String?) {
         self.service = service
         self.group = group
     }

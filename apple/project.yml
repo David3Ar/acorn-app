@@ -68,7 +68,7 @@ targetTemplates:
         embed: false
     settings:
       base:
-        ACORN_APP_GROUP: $(DEVELOPMENT_TEAM).app.acorn
+        ACORN_APP_GROUP: $(DEVELOPMENT_TEAM).app.acorn.dev
         CODE_SIGN_ENTITLEMENTS: Apps/macOS/Extension.entitlements
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: Apple Development
@@ -152,12 +152,12 @@ targets:
     templates: [Share, Extension-macOS]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.acorn.mac.share
+        PRODUCT_BUNDLE_IDENTIFIER: app.acorn.mac.dev.share
   Widgets-macOS:
     templates: [Widgets, Extension-macOS]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.acorn.mac.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: app.acorn.mac.dev.widgets
   Acorn-macOS:
     type: application
     platform: macOS
@@ -180,8 +180,8 @@ targets:
     info:
       path: Apps/macOS/Info.plist
       properties:
-        CFBundleName: Acorn
-        CFBundleDisplayName: Acorn
+        CFBundleName: Acorn Dev
+        CFBundleDisplayName: Acorn Dev
         CFBundleLocalizations: [en, de]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -193,7 +193,7 @@ targets:
         AcornTelemetryNamespace: $(ACORN_TELEMETRY_NAMESPACE)
         CFBundleURLTypes:
           - CFBundleURLName: app.acorn.link
-            CFBundleURLSchemes: [acorn]
+            CFBundleURLSchemes: [acorn-dev]
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: app.acorn.bot
             UTTypeDescription: Acorn Bot
@@ -236,9 +236,10 @@ targets:
         com.apple.security.application-groups: [$(ACORN_APP_GROUP)]
     settings:
       base:
-        ACORN_APP_GROUP: $(DEVELOPMENT_TEAM).app.acorn
-        PRODUCT_BUNDLE_IDENTIFIER: app.acorn.mac
-        PRODUCT_NAME: Acorn
+        ACORN_APP_GROUP: $(DEVELOPMENT_TEAM).app.acorn.dev
+        PRODUCT_BUNDLE_IDENTIFIER: app.acorn.mac.dev
+        PRODUCT_NAME: Acorn Dev
+        PRODUCT_MODULE_NAME: Acorn
         ENABLE_HARDENED_RUNTIME: YES
         # A stable Apple Development signature, so macOS privacy permissions
         # (Screen Recording, Accessibility, Automation) stick across builds.
